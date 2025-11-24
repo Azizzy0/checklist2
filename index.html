@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trade Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.6s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .score-pop {
+            animation: scorePop 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+        }
+        @keyframes scorePop {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-dark': '#003e66',
+                        'primary-light': '#f7f9ff',
+                        'secondary-dark': '#2f3d4b',
+                        'secondary-light': '#e8f1ff',
+                        'background': '#d5e4f7',
+                        'neutral-dark': '#3a3b3e',
+                        'neutral-light': '#f9f9fc',
+                        'success': '#10b981',
+                        'warning': '#f59e0b',
+                        'danger': '#ef4444',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background min-h-screen flex items-center justify-center p-4">
+
+    <div class="w-full max-w-lg mx-auto bg-primary-light rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
+        
+        <header class="text-center">
+            <h1 class="text-3xl sm:text-4xl font-bold text-primary-dark">Trade Checklist</h1>
+            <p class="text-neutral-dark/70 mt-2">Evaluate your trade setup with key confluences.</p>
+        </header>
+
+        <div id="checklist-container" class="space-y-4">
+            <!-- Checklist items will be dynamically generated here -->
+        </div>
+
+        <button id="calculateBtn" class="w-full bg-primary-dark text-primary-light font-bold text-lg py-3 px-6 rounded-xl hover:bg-secondary-dark focus:outline-none focus:ring-4 focus:ring-primary-dark/30 transition-all duration-300 ease-in-out transform hover:scale-105">
+            Calculate Confluence Score
+        </button>
+
+        <div id="score-container" class="text-center pt-4 hidden">
+            <p class="text-lg text-secondary-dark font-semibold">Your Score</p>
+            <div id="score-value" class="text-6xl font-bold mt-1"></div>
+            <p id="score-feedback" class="text-neutral-dark/80 mt-2 font-medium"></p>
+        </div>
+
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const confluences = [
+            '4H trend matching',
+            '2H entry signal',
+            '1H entry signal',
+            'No high impact news',
+            'EMA confirmation',
+            'Heads and shoulders pattern',
+            'BOS and retest',
+            'AOI aligned on 1D + 1W'    // 🔥 Added AOI checklist item
+        ];
+
+        const checklistContainer = document.getElementById('checklist-container');
+
+        confluences.forEach((text, index) => {
+            const id = `confluence-${index}`;
+            const itemHTML = `
+                <label for="${id}" class="flex items-center justify-between p-4 bg-secondary-light rounded-xl cursor-pointer transition-all duration-200 hover:bg-background has-[:checked]:bg-success/20 has-[:checked]:ring-2 has-[:checked]:ring-success">
+                    <span class="font-semibold text-secondary-dark select-none">${text}</span>
+                    <div class="relative flex items-center">
+                        <input type="checkbox" id="${id}" class="peer sr-only confluence-check">
+                        <div class="w-14 h-7 bg-neutral-dark/20 rounded-full transition-colors peer-checked:bg-success"></div>
+                        <div class="absolute left-1 top-1 w-5 h-5 bg-white rounded-full shadow-md transition-transform transform peer-checked:translate-x-7"></div>
+                    </div>
+                </label>
+            `;
+            checklistContainer.insertAdjacentHTML('beforeend', itemHTML);
+        });
+
+        const calculateBtn = document.getElementById('calculateBtn');
+        const checkboxes = document.querySelectorAll('.confluence-check');
+        const scoreContainer = document.getElementById('score-container');
+        const scoreValue = document.getElementById('score-value');
+        const scoreFeedback = document.getElementById('score-feedback');
+        const totalConfluences = checkboxes.length;
+
+        calculateBtn.addEventListener('click', () => {
+            let metCount = 0;
+            checkboxes.forEach(checkbox => {
+                if (checkbox.checked) {
+                    metCount++;
+                }
+            });
+
+            const score = totalConfluences > 0 ? (metCount / totalConfluences) * 100 : 0;
+            const formattedScore = score.toFixed(2);
+
+            scoreValue.textContent = `${formattedScore}%`;
+
+            scoreValue.classList.remove('text-success', 'text-warning', 'text-danger', 'score-pop');
+            void scoreValue.offsetWidth;
+
+            if (score >= 70) {
+                scoreValue.classList.add('text-success');
+                scoreFeedback.textContent = "Strong setup! High probability trade.";
+            } else if (score >= 40) {
+                scoreValue.classList.add('text-warning');
+                scoreFeedback.textContent = "Decent setup. Consider risk management carefully.";
+            } else {
+                scoreValue.classList.add('text-danger');
+                scoreFeedback.textContent = "Weak setup. It may be wise to wait for more confluence.";
+            }
+            
+            scoreValue.classList.add('score-pop');
+            scoreContainer.classList.remove('hidden');
+            scoreContainer.classList.add('fade-in');
+        });
+    });
+</script>
+
+
+</body>
+</html>
